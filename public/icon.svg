@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a1850"/>
+      <stop offset="0.6" stop-color="#1b1430"/>
+      <stop offset="1" stop-color="#2a1236"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.28"/>
+      <stop offset="0.55" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- A 3×3 board of coloured yards. -->
+  <g filter="url(#shadow)">
+    <rect x="182" y="182" width="660" height="660" rx="70" fill="#1a0f2a"/>
+    <g transform="translate(206 206)">
+      <rect width="612" height="612" rx="52" fill="#ff9ccf"/>
+      <path d="M204 0H560a52 52 0 0 1 52 52V204H408V408H204Z" fill="#ffe27a"/>
+      <path d="M408 204H612V560a52 52 0 0 1-52 52H408Z" fill="#9fd8ff"/>
+      <path d="M0 408H408V612H52A52 52 0 0 1 0 560Z" fill="#9ff0c6"/>
+      <rect width="612" height="612" rx="52" fill="url(#gloss)"/>
+      <g stroke="#200c28" stroke-width="16" stroke-linecap="round" fill="none">
+        <path d="M204 0V408H408V612M408 204H612M408 204V408M0 408H204"/>
+      </g>
+      <g stroke="#000" stroke-opacity="0.13" stroke-width="5">
+        <path d="M204 408V612M0 204H204M408 0V204M612 408H408M204 204H408"/>
+      </g>
+      <rect x="0" y="0" width="612" height="612" rx="52" fill="none" stroke="#200c28" stroke-width="16"/>
+      <!-- Blank marks. -->
+      <g stroke="#2a0f24" stroke-opacity="0.45" stroke-width="20" stroke-linecap="round">
+        <path d="M480 76l52 52M532 76l-52 52"/>
+        <path d="M76 480l52 52M128 480l-52 52"/>
+        <path d="M480 480l52 52M532 480l-52 52"/>
+      </g>
+    </g>
+  </g>
+  <!-- The beagle, big, in the middle. -->
+  <g transform="translate(512 530)" stroke="#1e1018" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="-196" cy="-20" rx="86" ry="168" fill="#6e4122" transform="rotate(14 -196 -20)"/>
+    <ellipse cx="196" cy="-20" rx="86" ry="168" fill="#6e4122" transform="rotate(-14 196 -20)"/>
+    <ellipse cx="0" cy="0" rx="230" ry="212" fill="#c98a4b"/>
+    <path d="M-28 -212Q0 -90 -46 22H46Q0 -90 28 -212Z" fill="#f7efe2" stroke="none"/>
+    <ellipse cx="0" cy="86" rx="120" ry="92" fill="#f7efe2" stroke="none"/>
+    <ellipse cx="-88" cy="-28" rx="30" ry="34" fill="#1d1416" stroke="none"/>
+    <ellipse cx="88" cy="-28" rx="30" ry="34" fill="#1d1416" stroke="none"/>
+    <circle cx="-98" cy="-40" r="11" fill="#fff" stroke="none"/>
+    <circle cx="78" cy="-40" r="11" fill="#fff" stroke="none"/>
+    <ellipse cx="-142" cy="56" rx="32" ry="20" fill="#ff7890" fill-opacity="0.35" stroke="none"/>
+    <ellipse cx="142" cy="56" rx="32" ry="20" fill="#ff7890" fill-opacity="0.35" stroke="none"/>
+    <path d="M-40 36Q0 18 40 36Q38 72 0 82Q-38 72 -40 36Z" fill="#231a1c" stroke="none"/>
+    <path d="M0 82V104M-52 100Q-24 128 0 104Q24 128 52 100" fill="none" stroke-width="10"/>
+    <path d="M-24 114Q-28 172 0 174Q28 172 24 114Q0 124 -24 114Z" fill="#ff7f9a" stroke-width="8"/>
+  </g>
+</svg>

@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#1b1430" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="description" content="DoggyDoku: one dog per row, column and colour, and no two dogs may touch. A cosy logic puzzle with a daily leaderboard." />
+    <title>DoggyDoku</title>
+    <link rel="icon" href="./public/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <!-- Lets the game run straight from the source files (GitHub Pages from
+         main, no build). Vite builds bundle the real plugins and ignore this. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "@capacitor/core": "./src/web/capacitor-shim.js",
+          "@capacitor/app": "./src/web/capacitor-shim.js",
+          "@capacitor/haptics": "./src/web/capacitor-shim.js",
+          "@capacitor/preferences": "./src/web/capacitor-shim.js",
+          "@capacitor/splash-screen": "./src/web/capacitor-shim.js",
+          "@capacitor/status-bar": "./src/web/capacitor-shim.js",
+          "@capacitor-community/admob": "./src/web/capacitor-shim.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="ambient" aria-hidden="true"></canvas>
+
+    <main id="app">
+      <!-- ───────────── Home ───────────── -->
+      <section id="home" class="screen active" aria-label="Home">
+        <header class="topbar">
+          <button class="icon-btn" id="btn-settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+          </button>
+          <button class="pill inv-pill" data-inv-pill aria-label="Your power-ups">
+            <span><i>🎾</i><b data-inv="fetch">0</b></span><span><i>👃</i><b data-inv="sniff">0</b></span><span><i>🦴</i><b data-inv="dig">0</b></span><span><i>⏪</i><b data-inv="rewind">0</b></span>
+          </button>
+        </header>
+
+        <div class="hero">
+          <canvas id="logo-dogs" width="300" height="90" aria-hidden="true"></canvas>
+          <h1 class="logo"><span>DOGGY</span><span>DOKU</span></h1>
+          <p class="tagline">One dog per row, column &amp; colour</p>
+        </div>
+
+        <div class="home-card glass">
+          <div class="park-ico" id="home-park-ico" aria-hidden="true"></div>
+          <div class="home-info">
+            <div class="col-line"><span id="home-park">Puppy Meadow</span></div>
+            <div class="col-sub">Park <span id="home-park-num">1</span> · <span id="home-park-done">0</span>/10 walked</div>
+            <div class="col-progress"><div id="home-park-bar"></div></div>
+            <div class="home-stats"><span><b id="home-stars">0</b> ★</span><span><b id="home-size">5×5</b> board</span></div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-xl" id="btn-play">
+          <span class="play-label">Play</span>
+          <span class="play-level">Level <b id="home-level">1</b></span>
+        </button>
+
+        <button class="daily-card glass" id="btn-daily">
+          <span class="daily-ico" aria-hidden="true">🗓️</span>
+          <span class="daily-text">
+            <span class="daily-title">Daily Walk <i id="daily-size">8×8</i></span>
+            <span class="daily-sub" id="daily-sub">Same puzzle for everyone · top placers win power-ups</span>
+          </span>
+          <span class="daily-go" id="daily-go">Play</span>
+        </button>
+
+        <div class="home-row">
+          <button class="tool" id="btn-board"><span class="emoji">🏆</span><span>Leaderboard</span><i class="dot" id="board-dot"></i></button>
+          <button class="tool" id="btn-chase"><span class="emoji">🐿️</span><span>Squirrel Chase</span><i class="dot" id="chase-dot"></i></button>
+          <button class="tool" id="btn-howto"><span class="emoji">❓</span><span>How to play</span></button>
+          <button class="tool" id="btn-noads"><span class="emoji">✨</span><span>Remove Ads</span></button>
+        </div>
+      </section>
+
+      <!-- ───────────── Game ───────────── -->
+      <section id="game" class="screen" aria-label="Game">
+        <header class="topbar">
+          <button class="icon-btn" id="btn-back" aria-label="Back to menu">
+            <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg>
+          </button>
+          <div class="level-title">
+            <div class="lt-level" id="g-title">Level <b>1</b></div>
+            <div class="lt-world" id="g-sub">Puppy Meadow</div>
+          </div>
+          <button class="icon-btn" id="btn-restart" aria-label="Restart">
+            <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>
+          </button>
+        </header>
+
+        <div class="status-row">
+          <div class="pill lives-pill" id="g-lives" aria-label="Lives"><i></i><i></i><i></i></div>
+          <div class="pill"><span class="paw-ico"></span><b id="g-dogs">0/5</b><span class="wide-only">dogs</span></div>
+          <div class="pill timer-pill" id="g-timer-pill"><span class="clock-ico"></span><b id="g-timer">0:00</b></div>
+        </div>
+
+        <div class="stage-wrap">
+          <canvas id="board" aria-label="Puzzle board. Tap a square to blank it, tap again for a dog."></canvas>
+          <div class="intro-toast" id="intro-toast" hidden></div>
+        </div>
+
+        <footer class="toolbar">
+          <button class="tool" id="btn-undo" aria-label="Undo">
+            <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            <span>Undo</span>
+          </button>
+          <button class="tool power" data-power="fetch" aria-label="Fetch: place a dog">
+            <span class="emoji">🎾</span><span>Fetch</span><b class="badge" data-count="fetch">0</b>
+          </button>
+          <button class="tool power power-hint" data-power="sniff" aria-label="Sniff: hint">
+            <span class="emoji">👃</span><span>Sniff</span><b class="badge" data-count="sniff">0</b>
+          </button>
+          <button class="tool power" data-power="dig" aria-label="Dig: free blank squares">
+            <span class="emoji">🦴</span><span>Dig</span><b class="badge" data-count="dig">0</b>
+          </button>
+          <button class="tool power" data-power="rewind" aria-label="Rewind: take back a mistake">
+            <span class="emoji">⏪</span><span>Rewind</span><b class="badge" data-count="rewind">0</b>
+          </button>
+        </footer>
+        <div class="hint-bubble glass" id="hint-bubble" hidden>
+          <p id="hint-text"></p>
+          <div class="hint-actions">
+            <button class="btn btn-ghost small" id="hint-close">Got it</button>
+            <button class="btn btn-primary small" id="hint-do">Do it</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────── Squirrel Chase ───────────── -->
+      <section id="chase" class="screen" aria-label="Squirrel Chase">
+        <header class="topbar">
+          <button class="icon-btn" id="btn-chase-back" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg>
+          </button>
+          <div class="level-title">
+            <div class="lt-level">Squirrel Chase</div>
+            <div class="lt-world" id="chase-runs">3 free runs today</div>
+          </div>
+          <div class="pill chase-score"><b id="chase-score">0</b></div>
+        </header>
+        <div class="chase-wrap">
+          <canvas id="chase-canvas" aria-label="Squirrel Chase. Tap to jump."></canvas>
+          <div class="chase-overlay" id="chase-overlay">
+            <div class="chase-card glass">
+              <h2>Squirrel Chase</h2>
+              <p class="sub">Tap to jump (tap again in the air to jump higher). Grab bones to close in on the squirrel, and don’t trip!</p>
+              <div class="chase-tiers" id="chase-tiers"></div>
+              <p class="fine">Best: <b id="chase-best">0</b></p>
+              <button class="btn btn-primary" id="chase-start">Start run</button>
+              <button class="btn btn-reward" id="chase-ad" hidden><span class="ad-badge">AD</span> Extra run</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ───────────── Modals ───────────── -->
+    <div class="modal" id="m-win" role="dialog" aria-modal="true" hidden>
+      <div class="sheet glass">
+        <div class="win-burst" aria-hidden="true"></div>
+        <h2 id="win-title">Good dogs!</h2>
+        <canvas class="win-dogs" id="win-dogs" width="300" height="80" aria-hidden="true"></canvas>
+        <div class="big-stars" id="win-stars"><i></i><i></i><i></i></div>
+        <p class="best-line" id="win-best" hidden></p>
+        <div class="win-time" id="win-time" hidden></div>
+        <div class="reward-row" id="win-reward" hidden></div>
+        <button class="btn btn-primary" id="win-next">Next level</button>
+        <div class="win-row">
+          <button class="btn btn-ghost" id="win-retry">↻ Replay</button>
+          <button class="btn btn-ghost" id="win-home">⌂ Home</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="m-lose" role="dialog" aria-modal="true" hidden>
+      <div class="sheet glass">
+        <canvas class="sad-dog" id="lose-dog" width="120" height="120" aria-hidden="true"></canvas>
+        <h2>Out of lives!</h2>
+        <p class="sub" id="lose-sub">Three dogs went to the wrong spot. Rewind the last one to keep going.</p>
+        <button class="btn btn-reward" id="lose-rewind">⏪ Rewind</button>
+        <button class="btn btn-glass" id="lose-restart">Start over</button>
+        <button class="btn btn-ghost" id="lose-home">Back to home</button>
+      </div>
+    </div>
+
+    <div class="modal" id="m-power" role="dialog" aria-modal="true" hidden>
+      <div class="sheet glass">
+        <div class="power-big" id="power-emoji">🎾</div>
+        <h2 id="power-title">Out of Fetch</h2>
+        <p class="sub" id="power-sub">Watch a short video to use one now.</p>
+        <button class="btn btn-reward" id="power-ad"><span class="ad-badge">AD</span> <span id="power-ad-label">Use free</span></button>
+        <p class="fine">Earn more from the Daily Walk leaderboard and Squirrel Chase.</p>
+        <button class="btn btn-ghost" data-close>Not now</button>
+      </div>
+    </div>
+
+    <div class="modal" id="m-board" role="dialog" aria-modal="true" hidden>
+      <div class="sheet glass tall">
+        <h2>Daily Leaderboard</h2>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="today" role="tab">Today</button>
+          <button class="tab" data-tab="yesterday" role="tab">Yesterday</button>
+          <button class="tab" data-tab="prizes" role="tab">Prizes</button>
+        </div>
+        <p class="board-note" id="board-note"></p>
+        <div class="board-list" id="board-list"></div>
+        <div class="board-me" id="board-me" hidden></div>
+        <button class="btn btn-primary" id="board-play" hidden>Play today’s walk</button>
+        <button class="btn btn-ghost" data-close>Close</button>
+      </div>
+    </div>
+
+    <div class="modal" id="m-reward" role="dialog" aria-modal="true" hidden>
+      <div class="sheet glass">
+        <div class="win-burst" aria-hidden="true"></div>
+        <h2 id="reward-title">You placed!</h2>
+        <p class="sub" id="reward-sub"></p>
+        <div class="reward-grid" id="reward-grid"></div>
+        <button class="btn btn-primary" id="reward-claim">Claim</button>
+      </div>
+    </div>
+
+    <div class="modal" id="m-chase-end" role="dialog" aria-modal="true" hidden>
+      <div class="sheet glass">
+        <h2 id="chase-end-title">Nice run!</h2>
+        <p class="sub" id="chase-end-sub"></p>
+        <div class="reward-grid" id="chase-end-grid"></div>
+        <button class="btn btn-primary" id="chase-again">Run again</button>
+        <button class="btn btn-reward" id="chase-again-ad" hidden><span class="ad-badge">AD</span> Extra run</button>
+        <button class="btn btn-ghost" id="chase-end-back">Back to the puzzles</button>
+      </div>
+    </div>
+
+    <div class="modal" id="m-howto" role="dialog" aria-modal="true" hidden>
+      <div class="sheet glass tall">
+        <h2>How to play</h2>
+        <canvas class="howto-board" id="howto-board" width="200" height="200" aria-hidden="true"></canvas>
+        <ul class="rules">
+          <li><b>One dog per row</b> and <b>one per column</b>.</li>
+          <li><b>One dog per colour.</b> Every coloured yard gets exactly one.</li>
+          <li><b>Dogs can’t touch</b>, not even corner to corner.</li>
+          <li>Tap a square once to <b>blank</b> it (×), twice for a <b>dog</b>. Drag to blank lots at once.</li>
+          <li>A dog in the wrong place costs a <b>life</b>. You have <b>3</b>.</li>
+        </ul>
+        <div class="power-list" id="howto-powers"></div>
+        <button class="btn btn-primary" data-close>Let’s go!</button>
+      </div>
+    </div>
+
+    <div class="modal" id="m-settings" role="dialog" aria-modal="true" hidden>
+      <div class="sheet glass tall">
+        <h2>Settings</h2>
+        <div class="set-label">Colourway</div>
+        <div class="theme-grid" id="theme-grid"></div>
+        <label class="toggle"><span>Sound</span><input type="checkbox" id="set-sound" /><i></i></label>
+        <label class="toggle"><span>Haptics</span><input type="checkbox" id="set-haptics" /><i></i></label>
+        <label class="toggle"><span>Auto-blank around dogs</span><input type="checkbox" id="set-autoblank" /><i></i></label>
+        <label class="toggle"><span>Show timer</span><input type="checkbox" id="set-timer" /><i></i></label>
+        <div class="set-label">Leaderboard name</div>
+        <div class="name-row">
+          <input class="name-input" id="set-name" maxlength="24" autocomplete="off" spellcheck="false" />
+          <button class="icon-btn" id="set-name-dice" aria-label="Random name">🎲</button>
+        </div>
+        <button class="btn btn-glass" id="set-noads">Remove Ads</button>
+        <button class="btn btn-glass" id="set-restore">Restore purchases</button>
+        <button class="btn btn-glass" id="set-privacy" hidden>Privacy options</button>
+        <button class="btn btn-ghost danger" id="set-reset">Reset level progress</button>
+        <p class="fine" id="set-version"></p>
+        <button class="btn btn-ghost" data-close>Done</button>
+      </div>
+    </div>
+
+    <div class="modal" id="m-noads" role="dialog" aria-modal="true" hidden>
+      <div class="sheet glass">
+        <h2>Remove Ads</h2>
+        <p class="sub">No more banners or between-level ads, forever. Optional videos for free power-ups stay available whenever you want one.</p>
+        <button class="btn btn-primary" id="noads-buy">Remove Ads · <span id="noads-price">$2.99</span></button>
+        <button class="btn btn-ghost" data-close>Maybe later</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

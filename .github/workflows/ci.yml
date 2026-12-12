@@ -1,0 +1,28 @@
+# Runs the tests and checks the production build on every push and pull request.
+# The web version is served by GitHub Pages straight from `main` (no build step
+# needed; see "Play on the web" in the README), so this workflow doesn't deploy.
+name: Test and build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      # Leaderboard SQL on a throwaway PostgreSQL (preinstalled on the runner).
+      - run: bash supabase/tests/run.sh
