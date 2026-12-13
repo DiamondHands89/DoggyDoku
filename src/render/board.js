@@ -1,4 +1,4 @@
-// Canvas board: coloured yards with bold borders, blank marks, dogs, and the
+// Canvas board: coloured yards, blank marks, dogs, and the
 // effects (dog landing, mistakes, hints, Dig, the win). Input: tap a square to
 // cycle it, or drag to paint blanks (drag from a blank to rub blanks out).
 
@@ -243,7 +243,8 @@ export class Board {
       }
     }
 
-    // Grid lines: thin inside a yard, bold between yards.
+    // Grid lines: thin everywhere. Yards are told apart by colour alone, except
+    // in colour-blind themes (strongBorders), which also outline each yard.
     const thin = Math.max(1, cell * 0.02);
     const bold = Math.max(2.5, cell * (th.strongBorders ? 0.12 : 0.085));
     ctx.strokeStyle = 'rgba(0,0,0,0.14)';
@@ -256,24 +257,26 @@ export class Board {
       ctx.lineTo(x + size, y + i * cell);
     }
     ctx.stroke();
-    ctx.strokeStyle = th.border;
-    ctx.lineWidth = bold;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    for (let r = 0; r < n; r++) {
-      for (let k = 0; k < n; k++) {
-        const c = r * n + k;
-        if (k < n - 1 && g.regions[c] !== g.regions[c + 1]) {
-          ctx.moveTo(x + (k + 1) * cell, y + r * cell);
-          ctx.lineTo(x + (k + 1) * cell, y + (r + 1) * cell);
-        }
-        if (r < n - 1 && g.regions[c] !== g.regions[c + n]) {
-          ctx.moveTo(x + k * cell, y + (r + 1) * cell);
-          ctx.lineTo(x + (k + 1) * cell, y + (r + 1) * cell);
+    if (th.strongBorders) {
+      ctx.strokeStyle = th.border;
+      ctx.lineWidth = bold;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let r = 0; r < n; r++) {
+        for (let k = 0; k < n; k++) {
+          const c = r * n + k;
+          if (k < n - 1 && g.regions[c] !== g.regions[c + 1]) {
+            ctx.moveTo(x + (k + 1) * cell, y + r * cell);
+            ctx.lineTo(x + (k + 1) * cell, y + (r + 1) * cell);
+          }
+          if (r < n - 1 && g.regions[c] !== g.regions[c + n]) {
+            ctx.moveTo(x + k * cell, y + (r + 1) * cell);
+            ctx.lineTo(x + (k + 1) * cell, y + (r + 1) * cell);
+          }
         }
       }
+      ctx.stroke();
     }
-    ctx.stroke();
     ctx.restore();
 
     // Outer frame.
